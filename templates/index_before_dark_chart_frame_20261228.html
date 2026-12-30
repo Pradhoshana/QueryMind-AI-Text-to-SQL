@@ -1,0 +1,708 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QueryMind AI</title>
+
+<style>
+:root {
+    --bg: #080f1d;
+    --panel: #111c2e;
+    --panel2: #17243a;
+    --border: #263750;
+    --cyan: #39d5f2;
+    --text: #edf5ff;
+    --muted: #91a4bd;
+    --green: #35d69a;
+    --red: #ff7272;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+.layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 255px;
+    flex-shrink: 0;
+    background: #0c1627;
+    border-right: 1px solid var(--border);
+    padding: 26px 18px;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 38px;
+}
+
+.brand-icon {
+    width: 43px;
+    height: 43px;
+    display: grid;
+    place-items: center;
+    background: #123b50;
+    color: var(--cyan);
+    border: 1px solid #23617b;
+    border-radius: 13px;
+    font-size: 23px;
+    font-weight: bold;
+}
+
+.brand h2 {
+    margin: 0;
+    font-size: 19px;
+}
+
+.brand small {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.nav-label {
+    color: #7187a4;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 1.5px;
+    margin: 25px 10px 12px;
+}
+
+.nav-item {
+    padding: 12px;
+    margin-bottom: 7px;
+    border-radius: 9px;
+    color: #c5d3e5;
+    font-size: 13px;
+}
+
+.nav-item.active {
+    background: #16354b;
+    color: var(--cyan);
+    border: 1px solid #24516b;
+}
+
+.history-item {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 10px;
+    margin: 5px 0;
+    color: #aabbd0;
+    background: transparent;
+    border: 0;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 12px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.history-item:hover {
+    background: var(--panel2);
+    color: var(--cyan);
+}
+
+.sidebar-footer {
+    margin-top: 40px;
+    padding: 14px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+.main {
+    flex: 1;
+    min-width: 0;
+    padding: 28px 38px 50px;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 35px;
+}
+
+.topbar h1 {
+    margin: 0;
+    font-size: 23px;
+}
+
+.topbar p {
+    margin: 6px 0 0;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.status {
+    color: var(--green);
+    background: #103328;
+    border: 1px solid #1c614a;
+    padding: 8px 13px;
+    border-radius: 30px;
+    font-size: 11px;
+}
+
+.hero {
+    padding: 29px;
+    background: linear-gradient(120deg, #132b43, #102033);
+    border: 1px solid #29465f;
+    border-radius: 16px;
+    margin-bottom: 23px;
+}
+
+.hero h2 {
+    margin: 0 0 10px;
+    font-size: 25px;
+}
+
+.hero p {
+    color: #a9bfd5;
+    margin: 0;
+    font-size: 13px;
+}
+
+.query-panel, .result-panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 23px;
+    margin-bottom: 22px;
+}
+
+.section-title {
+    font-size: 15px;
+    font-weight: 650;
+    margin: 0 0 15px;
+}
+
+.query-form {
+    display: flex;
+    gap: 12px;
+}
+
+.query-input {
+    flex: 1;
+    min-width: 0;
+    padding: 15px;
+    background: #091321;
+    border: 1px solid #344963;
+    border-radius: 9px;
+    color: white;
+    font-size: 14px;
+    outline: none;
+}
+
+.query-input:focus {
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 2px #39d5f220;
+}
+
+.ask-button {
+    padding: 0 26px;
+    background: var(--cyan);
+    border: 0;
+    border-radius: 9px;
+    color: #061522;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.ask-button:hover {
+    background: #8ceaff;
+}
+
+.ask-button:disabled {
+    opacity: .78;
+    cursor: wait;
+}
+
+.button-spinner {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    margin-right: 8px;
+    vertical-align: -2px;
+    border: 2px solid #16485a;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: button-spin .7s linear infinite;
+}
+
+@keyframes button-spin {
+    to { transform: rotate(360deg); }
+}
+
+.loading-message {
+    display: none;
+    align-items: center;
+    gap: 9px;
+    margin-top: 14px;
+    padding: 11px 13px;
+    color: #a9eefa;
+    background: #102b3b;
+    border: 1px solid #24536a;
+    border-radius: 8px;
+    font-size: 12px;
+}
+
+.loading-message.visible {
+    display: flex;
+}
+
+.loading-message .button-spinner {
+    flex: 0 0 14px;
+    margin: 0;
+    border-color: #39d5f2;
+    border-right-color: transparent;
+}
+
+.action-feedback {
+    min-height: 18px;
+    margin-top: 10px;
+    color: var(--green);
+    font-size: 12px;
+}
+
+.suggestions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-top: 17px;
+}
+
+.suggestion {
+    background: #192a40;
+    border: 1px solid #30445e;
+    color: #b8cce1;
+    padding: 9px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 11px;
+}
+
+.suggestion:hover {
+    border-color: var(--cyan);
+    color: var(--cyan);
+}
+
+.result-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.result-heading h3 {
+    margin: 0;
+    font-size: 15px;
+}
+
+.small-button {
+    padding: 8px 12px;
+    background: #1a3045;
+    border: 1px solid #36536b;
+    border-radius: 7px;
+    color: var(--cyan);
+    cursor: pointer;
+    font-size: 11px;
+}
+
+.sql-block {
+    background: #081321;
+    border: 1px solid #283c54;
+    border-radius: 9px;
+    padding: 17px;
+    overflow-x: auto;
+    color: #9de8f7;
+    font-family: Consolas, monospace;
+    font-size: 12px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.chart-container {
+    text-align: center;
+    margin: 15px 0;
+    padding: 12px;
+    background: #f8fafc;
+    border-radius: 10px;
+}
+
+.chart-container img {
+    max-width: 100%;
+    height: auto;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+th {
+    background: #1b3047;
+    color: var(--cyan);
+    text-align: left;
+    padding: 13px;
+}
+
+td {
+    padding: 12px 13px;
+    border-bottom: 1px solid #29394d;
+    color: #d5e1ef;
+}
+
+tr:hover td {
+    background: #17273b;
+}
+
+.error {
+    padding: 14px;
+    background: #3a1d29;
+    border: 1px solid #743c4b;
+    border-radius: 9px;
+    color: #ffaaaa;
+    font-size: 13px;
+}
+
+.empty {
+    color: var(--muted);
+    font-size: 12px;
+    text-align: center;
+    padding: 25px;
+}
+
+.footer {
+    color: #6f849f;
+    font-size: 11px;
+    text-align: center;
+    margin-top: 35px;
+}
+
+@media(max-width: 800px) {
+    .sidebar { display: none; }
+    .main { padding: 20px 14px; }
+    .query-form { flex-direction: column; }
+    .ask-button { padding: 13px; }
+}
+</style>
+</head>
+
+<body>
+<div class="layout">
+
+<aside class="sidebar">
+    <div class="brand">
+        <div class="brand-icon">Q</div>
+        <div>
+            <h2>QueryMind AI</h2>
+            <small>INTELLIGENT DATA ANALYST</small>
+        </div>
+    </div>
+
+    <div class="nav-label">WORKSPACE</div>
+    <div class="nav-item active">⌂ &nbsp; AI Query Studio</div>
+    <div class="nav-item">▤ &nbsp; SQL Results</div>
+    <div class="nav-item">▥ &nbsp; Data Analytics</div>
+
+    <div class="nav-label">RECENT QUERIES</div>
+    <div id="history">
+        <div class="empty">Your query history will appear here.</div>
+    </div>
+
+    <div class="sidebar-footer">
+        <strong style="color:#39d5f2">● System Ready</strong><br>
+        Gemini AI connected through your backend.<br>
+        SQLite read-only query execution.
+    </div>
+</aside>
+
+<main class="main">
+
+    <header class="topbar">
+        <div>
+            <h1>AI Query Studio</h1>
+            <p>Ask questions. Discover insights. Make smarter decisions.</p>
+        </div>
+        <div class="status">● APPLICATION READY</div>
+    </header>
+
+    <section class="hero">
+        <h2>Welcome to QueryMind AI</h2>
+        <p>Transform your business questions into SQL queries and actionable data insights.</p>
+    </section>
+
+    <section class="query-panel">
+        <h3 class="section-title">✦ Ask your business question</h3>
+
+        <form method="POST" class="query-form" id="queryForm">
+            <input
+                class="query-input"
+                id="question"
+                name="question"
+                value="{{ question }}"
+                placeholder="Example: Which city has the highest revenue?"
+                required
+                autocomplete="off"
+            >
+            <button class="ask-button" id="askButton" type="submit">
+                Ask AI →
+            </button>
+        </form>
+
+        <div class="loading-message" id="queryLoading" role="status" aria-live="polite">
+            <span class="button-spinner" aria-hidden="true"></span>
+            <span>Generating SQL and retrieving your results. Please wait...</span>
+        </div>
+
+        <div class="suggestions">
+            <button type="button" class="suggestion"
+                onclick="setQuestion('Which city has the highest revenue?')">
+                Highest revenue city
+            </button>
+            <button type="button" class="suggestion"
+                onclick="setQuestion('Show total revenue for each city')">
+                Revenue by city
+            </button>
+            <button type="button" class="suggestion"
+                onclick="setQuestion('What is the total revenue?')">
+                Total revenue
+            </button>
+            <button type="button" class="suggestion"
+                onclick="setQuestion('Compare revenue across all cities')">
+                Compare cities
+            </button>
+        </div>
+    </section>
+
+    {% if sql %}
+    <section class="result-panel">
+        <div class="result-heading">
+            <h3>⚡ Generated SQL</h3>
+            <button class="small-button" type="button" onclick="copySQL()">
+                Copy SQL
+            </button>
+        </div>
+        <pre class="sql-block" id="sqlCode">{{ sql }}</pre>
+    </section>
+    {% endif %}
+
+    {% if error %}
+    <section class="result-panel">
+        <div class="error">
+            <strong>Query could not be completed</strong><br><br>
+            {{ error }}
+        </div>
+    </section>
+    {% endif %}
+
+    {% if chart %}
+    <section class="result-panel">
+        <div class="result-heading">
+            <h3>▥ Data Visualization</h3>
+        </div>
+        <div class="chart-container">
+            <img alt="Query result chart"
+                 src="data:image/png;base64,{{ chart }}">
+        </div>
+    </section>
+    {% endif %}
+
+    {% if columns %}
+    <section class="result-panel">
+        <div class="result-heading">
+            <h3>▤ Query Results</h3>
+            <button class="small-button" id="exportButton" type="button" onclick="exportCSV()">
+                ↓ Export CSV
+            </button>
+        </div>
+        <div class="action-feedback" id="exportFeedback" role="status" aria-live="polite"></div>
+
+        <div class="table-wrap">
+            <table id="resultsTable">
+                <thead>
+                    <tr>
+                        {% for c in columns %}
+                        <th>{{ c }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in rows %}
+                    <tr>
+                        {% for v in row %}
+                        <td>{{ v }}</td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+    {% endif %}
+
+    {% if not sql and not error %}
+    <section class="result-panel">
+        <div class="empty">
+            <div style="font-size:30px;margin-bottom:10px">✧</div>
+            Your SQL queries, charts and results will appear here.
+            <br>Start by asking a business question above.
+        </div>
+    </section>
+    {% endif %}
+
+    <footer class="footer">
+        QueryMind AI · Intelligent Text-to-SQL Analytics
+    </footer>
+
+</main>
+</div>
+
+<script>
+function setQuestion(value) {
+    document.getElementById("question").value = value;
+    document.getElementById("question").focus();
+}
+
+function copySQL() {
+    const sql = document.getElementById("sqlCode");
+    if (!sql) return;
+
+    navigator.clipboard.writeText(sql.innerText)
+        .then(() => alert("SQL copied successfully."))
+        .catch(() => alert("Could not copy SQL."));
+}
+
+function exportCSV() {
+    const table = document.getElementById("resultsTable");
+    const button = document.getElementById("exportButton");
+    const feedback = document.getElementById("exportFeedback");
+
+    if (!table || !button) return;
+
+    const originalText = button.textContent;
+    button.disabled = true;
+    button.textContent = "Preparing CSV...";
+
+    try {
+        const rows = Array.from(table.rows).map(row =>
+            Array.from(row.cells).map(cell =>
+                '"' + cell.innerText.replace(/"/g, '""') + '"'
+            ).join(",")
+        );
+
+        const blob = new Blob(
+            ["\uFEFF" + rows.join("\r\n")],
+            { type: "text/csv;charset=utf-8;" }
+        );
+
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "QueryMind_AI_Results.csv";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        feedback.textContent = "CSV download started: QueryMind_AI_Results.csv";
+        window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+    } catch (error) {
+        feedback.textContent = "CSV export could not be started. Please try again.";
+        console.error("CSV export failed:", error);
+    } finally {
+        window.setTimeout(() => {
+            button.disabled = false;
+            button.textContent = originalText;
+        }, 700);
+    }
+}
+
+const HISTORY_KEY = "querymind_recent_queries";
+
+function loadHistory() {
+    const container = document.getElementById("history");
+    let items = [];
+
+    try {
+        items = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+    } catch (error) {
+        items = [];
+    }
+
+    container.innerHTML = "";
+
+    if (!items.length) {
+        container.innerHTML =
+            '<div class="empty">Your query history will appear here.</div>';
+        return;
+    }
+
+    items.forEach(item => {
+        const button = document.createElement("button");
+        button.className = "history-item";
+        button.textContent = "◷  " + item;
+        button.title = item;
+        button.onclick = () => setQuestion(item);
+        container.appendChild(button);
+    });
+}
+
+document.getElementById("queryForm").addEventListener("submit", function() {
+    const input = document.getElementById("question");
+    const question = input.value.trim();
+
+    if (!question) return;
+
+    let items = [];
+
+    try {
+        items = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+    } catch (error) {
+        items = [];
+    }
+
+    items = [question, ...items.filter(item => item !== question)].slice(0, 10);
+
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(items));
+
+    const button = document.getElementById("askButton");
+    const loading = document.getElementById("queryLoading");
+
+    button.disabled = true;
+    button.innerHTML = '<span class="button-spinner" aria-hidden="true"></span>Generating...';
+
+    if (loading) {
+        loading.classList.add("visible");
+    }
+});
+
+loadHistory();
+</script>
+
+</body>
+</html>

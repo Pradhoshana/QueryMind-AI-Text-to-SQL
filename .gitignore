@@ -1,0 +1,11 @@
+sales.db
+.env
+__pycache__/
+.pytest_cache/
+build/
+dist/
+Installer_Output/
+*.pyc
+.gitignore_backup_20261230
+dir
+python
