@@ -1,7 +1,20 @@
 
 """QueryMind AI - Windows desktop launcher."""
 
+import os
+import sys
+from pathlib import Path
 from threading import Thread
+
+# Set the correct database and templates directory BEFORE importing app.
+if getattr(sys, "frozen", False):
+    # PyInstaller onedir: sales.db is inside _internal.
+    BASE_DIR = Path(sys._MEIPASS)
+else:
+    # Normal Python development: project root.
+    BASE_DIR = Path(__file__).resolve().parent
+
+os.chdir(BASE_DIR)
 
 import webview
 from werkzeug.serving import make_server
